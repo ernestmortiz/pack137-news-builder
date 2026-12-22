@@ -51,7 +51,7 @@ async function openTab(page: Page, name: string) {
 }
 
 async function openLetter(page: Page) {
-  await openTab(page, 'Monthly letter');
+  await openTab(page, 'Legacy letter');
   await expect(panel(page).getByRole('heading', { name: 'Edit the letter' })).toBeVisible();
 }
 
@@ -144,7 +144,7 @@ test('program year start month changes the year given to a date with no year', a
   await setting(page, 'Program year starts in').selectOption({ label: 'November' });
   await expect(setting(page, 'Program year starts in')).toHaveValue('11');
   await page.waitForTimeout(600);
-  await openTab(page, 'Weekly announcement');
+  await openTab(page, 'Convert HTML');
   // Start over with a new paste.
   await page.reload();
   await page.clock.setFixedTime(new Date(2026, 10, 22, 12, 0, 0));
@@ -181,7 +181,7 @@ test('autosave offers three choices on the next visit and each one works', async
   await reloadAfterSave(page);
 
   async function choices() {
-    await openTab(page, 'Monthly letter');
+    await openTab(page, 'Legacy letter');
     await expect(
       panel(page).getByRole('heading', { name: 'You have a saved letter on this device' }),
     ).toBeVisible();

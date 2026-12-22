@@ -206,7 +206,7 @@ try {
 
   // c. Download draft into Downloads, then "(1)"
   await click(
-    '//*[@role="tab" and contains(normalize-space(.), "Monthly letter")] | //button[contains(normalize-space(.), "Monthly letter")]',
+    '//*[@role="tab" and contains(normalize-space(.), "Legacy letter")] | //button[contains(normalize-space(.), "Legacy letter")]',
   );
   const downloadButton = '//button[normalize-space(.)="Download draft"]';
   await waitFor(

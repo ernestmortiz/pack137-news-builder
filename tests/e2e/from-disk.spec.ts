@@ -35,7 +35,7 @@ test('dist/index.html opened from disk works, saves and copies with no remote re
   await page.goto(indexUrl);
 
   // All three tabs show.
-  for (const name of ['Weekly announcement', 'Monthly letter', 'Settings']) {
+  for (const name of ['Convert HTML', 'Legacy letter', 'Settings']) {
     await expect(page.getByRole('tab', { name })).toBeVisible();
   }
 

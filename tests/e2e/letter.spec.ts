@@ -47,7 +47,7 @@ const section = (page: Page, heading: string): Locator =>
 
 async function openLetter(page: Page) {
   await page.goto('/');
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await expect(panel(page).getByRole('heading', { name: 'Edit the letter' })).toBeVisible();
 }
 
@@ -276,9 +276,9 @@ test('the letter keeps its content when switching to the converter and back', as
   await addBlock(page, 'Contributor: A name tag, then paragraphs and bullet lists');
   await block(page, 1).getByLabel('Name on the name tag').fill('Stays Put');
 
-  await page.getByRole('tab', { name: 'Weekly announcement' }).click();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await expect(panel(page)).toBeHidden();
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await expect(panel(page)).toBeVisible();
 
   await expect(field(page, 'Summary line')).toHaveValue('Keep this summary');
