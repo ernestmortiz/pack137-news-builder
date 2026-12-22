@@ -131,6 +131,7 @@ test('program year start month changes the year given to a date with no year', a
   const html = '<p>Sep 1 - Pack Meeting at the church</p><p>Sep 8 - Pizza Night</p>';
 
   async function startDate(): Promise<string> {
+    await openTab(page, 'Convert HTML');
     await page.getByLabel('Paste the old HTML here').fill(html);
     await expect(page.getByRole('heading', { name: 'Edit the announcement' })).toBeVisible();
     const input = page.locator('#panel-converter input[type="date"]').first();

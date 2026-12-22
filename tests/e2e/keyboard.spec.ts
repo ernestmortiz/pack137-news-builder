@@ -102,7 +102,11 @@ test('converter: the whole flow with the keyboard, and every stop shows focus', 
   // The tabs: Tab lands on the selected one, the arrow keys move between them.
   const skip = await tabTo(page, /./, { stops });
   expect(skip.name).toBe('Skip to the editor');
-  await tabTo(page, 'Convert HTML', { stops });
+  await tabTo(page, 'Newsletter Studio', { stops });
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Photo Tools' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Convert HTML' })).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Legacy letter' })).toBeFocused();
   await expect(page.getByRole('tab', { name: 'Legacy letter' })).toHaveAttribute(
@@ -166,7 +170,9 @@ test('letter: a short letter with the keyboard, add a story block, undo and redo
   await page.goto('/');
   const stops: Focus[] = [];
 
-  await tabTo(page, 'Convert HTML', { stops });
+  await tabTo(page, 'Newsletter Studio', { stops });
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Legacy letter' })).toHaveAttribute(
     'aria-selected',
@@ -230,7 +236,7 @@ test('settings tab: reachable and operable by keyboard with visible focus', asyn
   const seen = await guard(context);
   await page.goto('/');
   const stops: Focus[] = [];
-  await tabTo(page, 'Convert HTML', { stops });
+  await tabTo(page, 'Newsletter Studio', { stops });
   await page.keyboard.press('End');
   await expect(page.getByRole('tab', { name: 'Settings' })).toHaveAttribute(
     'aria-selected',
@@ -250,7 +256,7 @@ test('canary: the focus probe does fail when the focus ring is removed', async (
     content: '*:focus, *:focus-visible { outline: none !important; box-shadow: none !important; }',
   });
   const stops: Focus[] = [];
-  await tabTo(page, 'Convert HTML', { stops });
+  await tabTo(page, 'Newsletter Studio', { stops });
   expect(stops.every((s) => !s.indicator)).toBe(true);
   expect(() => expectIndicators(stops)).toThrow();
 });

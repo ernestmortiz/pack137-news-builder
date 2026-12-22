@@ -40,6 +40,7 @@ test('dist/index.html opened from disk works, saves and copies with no remote re
   }
 
   // The converter fills the form and the preview.
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(input);
   await expect(page.getByRole('heading', { name: 'Edit the announcement' })).toBeVisible();
   // A file:// page has its own empty storage, so it opens on the card. This test reads the form.
