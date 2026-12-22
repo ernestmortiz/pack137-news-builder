@@ -480,7 +480,8 @@ try {
 
   /* ---------- e. Shrink a photo: the picker opens, and a JPEG saves ---------- */
   const converterTab = await pageWith(`
-    const t = Array.from(document.querySelectorAll('[role=tab]'))[0];
+    const t = Array.from(document.querySelectorAll('[role=tab]')).find((el) => el.textContent.trim() === 'Convert HTML');
+    if (!t) throw new Error('no Convert HTML tab');
     t.click();
     return t.textContent.trim();
   `);
