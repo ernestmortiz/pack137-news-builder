@@ -6,7 +6,15 @@ import { packConfig } from '../config/pack.config';
 import { createEmptyCard, makeId, type StudioDocument } from './studio';
 
 export interface StudioTemplateOption {
-  id: 'monthly-holiday' | 'monthly-standard' | 'weekly-quick';
+  id:
+    | 'monthly-holiday'
+    | 'monthly-fall'
+    | 'monthly-camping'
+    | 'monthly-derby'
+    | 'monthly-spring'
+    | 'monthly-summer'
+    | 'monthly-standard'
+    | 'weekly-quick';
   name: string;
   badge: string;
   description: string;
@@ -272,14 +280,141 @@ function buildWeeklyQuick(): StudioDocument {
   };
 }
 
+function buildSeasonal(
+  theme: 'fall' | 'camping' | 'derby' | 'spring' | 'summer',
+  opts: {
+    issue: string;
+    bannerAlt: string;
+    summary: string;
+    intro: string;
+    editionLabel: string;
+    spotlightBadge: string;
+    closingText: string;
+  },
+): StudioDocument {
+  const doc = buildMonthlyHoliday();
+  doc.theme = theme;
+  doc.issue = opts.issue;
+  const mast = doc.cards[0];
+  if (mast && mast.kind === 'masthead') {
+    mast.issue = opts.issue;
+    mast.bannerAlt = opts.bannerAlt;
+    mast.summary = opts.summary;
+    mast.intro = opts.intro;
+  }
+  const spot = doc.cards.find((c) => c.kind === 'den-spotlight');
+  if (spot && spot.kind === 'den-spotlight') {
+    spot.badge = opts.spotlightBadge;
+  }
+  const fb = doc.cards.find((c) => c.kind === 'feedback');
+  if (fb && fb.kind === 'feedback') {
+    fb.closingText = opts.closingText;
+  }
+  const ft = doc.cards.find((c) => c.kind === 'footer');
+  if (ft && ft.kind === 'footer') {
+    ft.holidayLabel = opts.editionLabel;
+  }
+  return doc;
+}
+
 export const STUDIO_TEMPLATES: StudioTemplateOption[] = [
   {
     id: 'monthly-holiday',
     name: 'Holiday Edition Letter',
     badge: 'Holiday theme',
     description:
-      'Floating cards with full-bleed navy & gold headers, animated banner/divider slots, Den Spotlight, and Service Recap.',
+      'Floating cards with full-bleed navy & gold headers, animated snow banner slot, Den Spotlight, and Service Recap.',
     build: buildMonthlyHoliday,
+  },
+  {
+    id: 'monthly-fall',
+    name: 'Fall Edition',
+    badge: 'Fall theme',
+    description:
+      'Warm gold-forward accents for September to November kickoff, popcorn fundraising, and food drive recaps.',
+    build: () =>
+      buildSeasonal('fall', {
+        issue: 'October 2026',
+        bannerAlt: 'Animated autumn banner with drifting leaves and Welcome to Fall greeting.',
+        summary: 'Fall kickoff, fundraising highlights, and autumn pack adventures.',
+        intro: 'Welcome to a new Scouting year! Here is what Pack 137 is doing together this fall.',
+        editionLabel: 'Fall Edition',
+        spotlightBadge: 'Fall den spotlight',
+        closingText: 'Thank you for helping kick off a great Scouting year with Pack 137.',
+      }),
+  },
+  {
+    id: 'monthly-camping',
+    name: 'Campout Edition',
+    badge: 'Camping theme',
+    description:
+      'Deep night-sky headers with dashed gold trail trim and starry campfire banner slot for outdoor & overnight recaps.',
+    build: () =>
+      buildSeasonal('camping', {
+        issue: 'Campout Edition',
+        bannerAlt:
+          'Animated starry night banner with pine trees, flickering campfires, and Campout Edition title.',
+        summary: 'Campout recap, patrol highlights, and upcoming outdoor adventures.',
+        intro:
+          'Thank you to every scout and adult who headed into the woods with Pack 137! Here are the stories from camp.',
+        editionLabel: 'Campout Edition',
+        spotlightBadge: 'Patrol spotlight',
+        closingText: 'See you around the next campfire, Pack 137.',
+      }),
+  },
+  {
+    id: 'monthly-derby',
+    name: 'Pinewood Derby Edition',
+    badge: 'Race day theme',
+    description:
+      'Racing headers topped with an email-safe checkered flag stripe, bold gold trim, and volunteer shift button.',
+    build: () =>
+      buildSeasonal('derby', {
+        issue: 'January 2027',
+        bannerAlt:
+          'Animated Pinewood Derby banner with scrolling checkered flags and speed stripes.',
+        summary: 'Build day, weigh-in, race day schedule, and volunteer shift sign-ups.',
+        intro:
+          'Start your engines! Everything families need for Pinewood Derby season is right here.',
+        editionLabel: 'Race Day Edition',
+        spotlightBadge: 'Racer spotlight',
+        closingText: 'Good luck to every racer and thank you to our Derby volunteers!',
+      }),
+  },
+  {
+    id: 'monthly-spring',
+    name: 'Spring Edition',
+    badge: 'Spring theme',
+    description:
+      'Fresh lighter-gold trim, pale gold pill badges, and blossom banner slot for Blue & Gold, crossover, and service.',
+    build: () =>
+      buildSeasonal('spring', {
+        issue: 'April 2027',
+        bannerAlt:
+          'Animated spring banner with gently rotating blossoms and Hello Spring greeting.',
+        summary: 'Spring service, crossover highlights, and outdoor adventures ahead.',
+        intro: 'Spring is here and Pack 137 is heading back outside! Check out what is coming up.',
+        editionLabel: 'Spring Edition',
+        spotlightBadge: 'Spring den spotlight',
+        closingText: 'Wishing every Pack 137 family a wonderful spring season.',
+      }),
+  },
+  {
+    id: 'monthly-summer',
+    name: 'Summer Edition',
+    badge: 'Summer theme',
+    description:
+      'Double-gold header trim, sunlit callouts, and sunburst wave banner slot for picnics, hikes, and summer camp.',
+    build: () =>
+      buildSeasonal('summer', {
+        issue: 'June 2027',
+        bannerAlt: 'Animated summer banner with rotating sunburst rays and gentle ocean waves.',
+        summary: 'Pack picnic, summer camp info, and ways to stay connected all summer.',
+        intro: 'Summer adventures are here! Save these dates to keep the scouting fun going.',
+        editionLabel: 'Summer Edition',
+        spotlightBadge: 'Summer spotlight',
+        closingText: 'Have a safe, fun-filled summer with family and friends!',
+      }),
   },
   {
     id: 'monthly-standard',

@@ -33,13 +33,6 @@ const FONT = `font-family:${fontStack};`;
 const R_CARD = `${radius.panel}px`;
 const R_CTRL = `${radius.control}px`;
 
-function pillBadge(label: string, tone: 'gold' | 'navy' | 'white' = 'gold'): string {
-  if (label.trim() === '') return '';
-  const bg = tone === 'gold' ? color.gold : tone === 'navy' ? color.navy : color.white;
-  const fg = tone === 'gold' ? color.navy : tone === 'navy' ? color.goldLight : color.navy;
-  return `<span style="display:inline-block;white-space:nowrap;background-color:${bg};color:${fg};font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;padding:3px 10px;border-radius:${R_CTRL};">${esc(label.trim())}</span>`;
-}
-
 function smallTag(label: string, tone: 'navy' | 'white' | 'lavender' = 'navy'): string {
   if (label.trim() === '') return '';
   const bg = tone === 'navy' ? color.navy : tone === 'white' ? color.white : color.lavender;
@@ -132,15 +125,126 @@ function renderQuotes(heading: string, quotes: StudioQuote[]): string {
   );
 }
 
+interface ThemeStyle {
+  mastheadBg: string;
+  headerBg: string;
+  trimColor: string;
+  trimStyle: string;
+  badgeBg: string;
+  badgeFg: string;
+  editionLabel: string;
+  hasAccent: boolean;
+  checkered?: boolean;
+}
+
+const THEME_STYLES: Record<StudioTheme, ThemeStyle> = {
+  standard: {
+    mastheadBg: color.navyMasthead,
+    headerBg: color.navy,
+    trimColor: color.gold,
+    trimStyle: '',
+    badgeBg: color.gold,
+    badgeFg: color.navy,
+    editionLabel: '',
+    hasAccent: false,
+  },
+  holiday: {
+    mastheadBg: color.navyMasthead,
+    headerBg: color.navy,
+    trimColor: color.gold,
+    trimStyle: `border-bottom:3px solid ${color.gold};`,
+    badgeBg: color.gold,
+    badgeFg: color.navy,
+    editionLabel: 'Holiday Edition',
+    hasAccent: true,
+  },
+  fall: {
+    mastheadBg: color.navyMasthead,
+    headerBg: color.navy,
+    trimColor: color.gold,
+    trimStyle: `border-bottom:3px solid ${color.gold};`,
+    badgeBg: color.goldLight,
+    badgeFg: color.navy,
+    editionLabel: 'Fall Edition',
+    hasAccent: true,
+  },
+  camping: {
+    mastheadBg: color.navyMasthead,
+    headerBg: color.navyMasthead,
+    trimColor: color.gold,
+    trimStyle: `border-bottom:4px dashed ${color.gold};`,
+    badgeBg: color.gold,
+    badgeFg: color.navyMasthead,
+    editionLabel: 'Campout Edition',
+    hasAccent: true,
+  },
+  derby: {
+    mastheadBg: color.navyMasthead,
+    headerBg: color.navy,
+    trimColor: color.gold,
+    trimStyle: `border-bottom:3px solid ${color.gold};`,
+    badgeBg: color.gold,
+    badgeFg: color.navy,
+    editionLabel: 'Race Day Edition',
+    hasAccent: true,
+    checkered: true,
+  },
+  spring: {
+    mastheadBg: color.navy,
+    headerBg: color.navy,
+    trimColor: color.goldLight,
+    trimStyle: `border-bottom:3px solid ${color.goldLight};`,
+    badgeBg: color.goldPale,
+    badgeFg: color.navy,
+    editionLabel: 'Spring Edition',
+    hasAccent: true,
+  },
+  summer: {
+    mastheadBg: color.navy,
+    headerBg: color.navy,
+    trimColor: color.gold,
+    trimStyle: `border-bottom:4px double ${color.gold};`,
+    badgeBg: color.gold,
+    badgeFg: color.navy,
+    editionLabel: 'Summer Edition',
+    hasAccent: true,
+  },
+};
+
+function checkeredStripe(): string {
+  const row1 = Array.from({ length: 20 }, (_, i) => {
+    const bg = i % 2 === 0 ? color.white : color.navy;
+    return `<td bgcolor="${bg}" style="height:6px;line-height:6px;font-size:1px;padding:0;background-color:${bg};">&nbsp;</td>`;
+  }).join('');
+  const row2 = Array.from({ length: 20 }, (_, i) => {
+    const bg = i % 2 === 0 ? color.navy : color.white;
+    return `<td bgcolor="${bg}" style="height:6px;line-height:6px;font-size:1px;padding:0;background-color:${bg};">&nbsp;</td>`;
+  }).join('');
+  return lines(
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border:0;border-collapse:collapse;table-layout:fixed;margin-top:10px;">',
+    `  <tr>${row1}</tr>`,
+    `  <tr>${row2}</tr>`,
+    '</table>',
+  );
+}
+
+function themedBadge(label: string, theme: StudioTheme): string {
+  if (label.trim() === '') return '';
+  const ts = THEME_STYLES[theme];
+  return `<span style="display:inline-block;white-space:nowrap;background-color:${ts.badgeBg};color:${ts.badgeFg};font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;padding:3px 10px;border-radius:${R_CTRL};">${esc(label.trim())}</span>`;
+}
+
 function cardHeader(badge: string, title: string, theme: StudioTheme, subtitle = ''): string {
-  const trim = theme === 'holiday' ? `border-bottom:3px solid ${color.gold};` : '';
+  const ts = THEME_STYLES[theme];
+  const checker = ts.checkered ? checkeredStripe() : '';
   return lines(
     '<tr>',
-    `  <td bgcolor="${color.navy}" style="background-color:${color.navy};border:0;${trim}border-radius:${R_CARD} ${R_CARD} 0 0;padding:16px 20px;${FONT}">`,
-    badge.trim() !== '' && `    ${pillBadge(badge, 'gold')}`,
+    `  <td bgcolor="${ts.headerBg}" style="background-color:${ts.headerBg};border:0;${ts.trimStyle}border-radius:${R_CARD} ${R_CARD} 0 0;padding:16px 20px;${FONT}">`,
+    badge.trim() !== '' && `    ${themedBadge(badge, theme)}`,
     `    <h2 style="margin:6px 0 ${subtitle.trim() !== '' ? '4px' : '0'} 0;color:${color.white};font-size:20px;font-weight:700;line-height:1.3;">${esc(title.trim())}</h2>`,
     subtitle.trim() !== '' &&
       `    <div style="color:${color.lavender};font-size:13px;line-height:1.5;">${esc(subtitle.trim())}</div>`,
+    checker,
     '  </td>',
     '</tr>',
   );
@@ -148,14 +252,15 @@ function cardHeader(badge: string, title: string, theme: StudioTheme, subtitle =
 
 function wrapCard(
   innerRows: string,
-  opts: { topGap: boolean; bg?: string; goldTop?: boolean },
+  opts: { topGap: boolean; bg?: string; goldTop?: boolean; theme?: StudioTheme },
 ): string {
   const pad = opts.topGap ? 'padding:16px 0 0 0;' : 'padding:0;';
   const bg = opts.bg ?? color.white;
+  const trimColor = opts.theme ? THEME_STYLES[opts.theme].trimColor : color.gold;
   const border =
     opts.bg === undefined
-      ? `border:1px solid ${color.lavender};${opts.goldTop ? `border-top:4px solid ${color.gold};` : ''}`
-      : `border:0;${opts.goldTop ? `border-top:4px solid ${color.gold};` : ''}`;
+      ? `border:1px solid ${color.lavender};${opts.goldTop ? `border-top:4px solid ${trimColor};` : ''}`
+      : `border:0;${opts.goldTop ? `border-top:4px solid ${trimColor};` : ''}`;
   return lines(
     '<tr>',
     `  <td style="border:0;${pad}">`,
@@ -174,25 +279,25 @@ function renderMasthead(
   settings: PackSettings,
   topGap: boolean,
 ): string {
+  const ts = THEME_STYLES[theme];
   const logoSrc = safeUrl(settings.logoUrl);
-  const eyebrow =
-    theme === 'holiday'
-      ? `${card.eyebrow.trim()} &middot; Holiday Edition`
-      : esc(card.eyebrow.trim());
-  const mastheadTrim = theme === 'holiday' ? `border-bottom:4px solid ${color.gold};` : '';
+  const eyebrowText = ts.editionLabel
+    ? `${esc(card.eyebrow.trim())} &middot; ${esc(ts.editionLabel)}`
+    : esc(card.eyebrow.trim());
+  const mastheadTrim = ts.hasAccent ? `border-bottom:4px solid ${ts.trimColor};` : '';
   const bannerSrc = safeUrl(card.bannerUrl);
   const readTime = studioReadTimeText(doc);
   const summaryLine = [card.summary.trim(), readTime].filter(Boolean).join(' ');
 
   const rows = lines(
     '<tr>',
-    `  <td bgcolor="${color.navyMasthead}" style="background-color:${color.navyMasthead};border:0;${mastheadTrim}border-radius:${R_CARD} ${R_CARD} 0 0;padding:0;">`,
+    `  <td bgcolor="${ts.mastheadBg}" style="background-color:${ts.mastheadBg};border:0;${mastheadTrim}border-radius:${R_CARD} ${R_CARD} 0 0;padding:0;">`,
     '    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border:0;border-collapse:collapse;">',
     '      <tr>',
     logoSrc !== null &&
       `        <td valign="middle" align="center" width="110" style="border:0;padding:16px 8px 16px 20px;width:110px;"><img src="${escAttr(logoSrc)}" width="90" height="90" alt="Cranford Cub Scouts Pack 137 logo" style="width:90px;max-width:100%;height:auto;display:block;border:0;border-radius:50%;"></td>`,
     `        <td valign="middle" style="border:0;padding:16px 20px 16px ${logoSrc !== null ? '8px' : '20px'};${FONT}">`,
-    `          <div style="color:${color.goldLight};font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">${theme === 'holiday' ? `${esc(card.eyebrow.trim())} &middot; Holiday Edition` : eyebrow}</div>`,
+    `          <div style="color:${color.goldLight};font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">${eyebrowText}</div>`,
     `          <h1 style="margin:0;padding-top:4px;color:${color.white};font-size:22px;font-weight:700;line-height:1.3;">${esc(card.title.trim())}</h1>`,
     card.issue.trim() !== '' &&
       `          <div style="color:${color.lavender};font-size:13px;padding-top:4px;">${esc(card.issue.trim())}</div>`,
@@ -204,7 +309,7 @@ function renderMasthead(
     bannerSrc !== null &&
       lines(
         '<tr>',
-        `  <td bgcolor="${color.navyMasthead}" style="background-color:${color.navyMasthead};border:0;padding:0;">`,
+        `  <td bgcolor="${ts.mastheadBg}" style="background-color:${ts.mastheadBg};border:0;padding:0;">`,
         `    <img src="${escAttr(bannerSrc)}" width="598" alt="${escAttr(card.bannerAlt.trim() || 'Seasonal banner')}" style="display:block;width:100%;max-width:598px;height:auto;border:0;margin:0 auto;">`,
         '  </td>',
         '</tr>',
@@ -620,7 +725,7 @@ function renderPhotoAsk(card: StudioPhotoAskCard, theme: StudioTheme, topGap: bo
         '</tr>',
       ),
   );
-  return wrapCard(inner, { topGap, goldTop: theme === 'holiday' });
+  return wrapCard(inner, { topGap, goldTop: THEME_STYLES[theme].hasAccent, theme });
 }
 
 function renderFeedback(card: StudioFeedbackCard, theme: StudioTheme, topGap: boolean): string {
@@ -660,7 +765,7 @@ function renderFeedback(card: StudioFeedbackCard, theme: StudioTheme, topGap: bo
         '</tr>',
       ),
   );
-  return wrapCard(inner, { topGap, goldTop: theme === 'holiday' });
+  return wrapCard(inner, { topGap, goldTop: THEME_STYLES[theme].hasAccent, theme });
 }
 
 function renderFooter(
@@ -670,6 +775,7 @@ function renderFooter(
   settings: PackSettings,
   topGap: boolean,
 ): string {
+  const ts = THEME_STYLES[theme];
   const linkItems = settings.standingLinks
     .map((l) => {
       const href = safeUrl(l.url);
@@ -684,21 +790,22 @@ function renderFooter(
     .filter(Boolean);
   const contact = card.contactEmail.trim() || settings.email.contact;
   const mailHref = isBareEmail(contact) ? safeUrl(`mailto:${contact}`) : null;
-  const holidayLine =
-    theme === 'holiday' && card.holidayLabel.trim() !== ''
-      ? `<div style="color:${color.goldLight};font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding-bottom:6px;">${esc(card.holidayLabel.trim())} &middot; ${esc(doc.issue.trim())}</div>`
+  const edition = card.holidayLabel.trim() || ts.editionLabel;
+  const editionLine =
+    ts.hasAccent && edition !== ''
+      ? `<div style="color:${color.goldLight};font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding-bottom:6px;">${esc(edition)} &middot; ${esc(doc.issue.trim())}</div>`
       : '';
   const inner = lines(
     '<tr>',
     `  <td style="border:0;padding:20px;${FONT}font-size:14px;line-height:1.6;color:${color.lavender};">`,
-    holidayLine,
+    editionLine,
     linkItems.length > 0 && `    More from the pack: ${linkItems.join(' &middot; ')}`,
     mailHref !== null &&
       `    <br><br>Questions or feedback: ${anchor(mailHref, `color:${color.goldLight};font-weight:700;text-decoration:underline;`, esc(contact))}`,
     '  </td>',
     '</tr>',
   );
-  return wrapCard(inner, { topGap, bg: color.navy, goldTop: theme === 'holiday' });
+  return wrapCard(inner, { topGap, bg: ts.headerBg, goldTop: ts.hasAccent, theme });
 }
 
 function renderCard(

@@ -170,6 +170,19 @@
   background: var(--navy-masthead);
 }
 
+.st-theme-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.st-theme-select {
+  width: auto;
+  padding: 6px 10px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
 .st-segmented {
   display: inline-flex;
   background: var(--grey-page);

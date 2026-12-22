@@ -3,7 +3,57 @@
  * Supports floating-card monthly letters, holiday themes, weekly announcements,
  * equal side-by-side photo pairs, and animated GIF banner/divider slots.
  */
-export type StudioTheme = 'standard' | 'holiday';
+export type StudioTheme =
+  'standard' | 'holiday' | 'fall' | 'camping' | 'derby' | 'spring' | 'summer';
+
+export interface StudioThemeMeta {
+  id: StudioTheme;
+  label: string;
+  editionLabel: string;
+  suggestedBannerFile: string;
+}
+
+export const STUDIO_THEMES: StudioThemeMeta[] = [
+  { id: 'standard', label: 'Standard', editionLabel: '', suggestedBannerFile: '' },
+  {
+    id: 'holiday',
+    label: 'Holiday Edition',
+    editionLabel: 'Holiday Edition',
+    suggestedBannerFile: 'pack137-holiday-banner.gif',
+  },
+  {
+    id: 'fall',
+    label: 'Fall',
+    editionLabel: 'Fall Edition',
+    suggestedBannerFile: 'pack137-fall-banner.gif',
+  },
+  {
+    id: 'camping',
+    label: 'Camping',
+    editionLabel: 'Campout Edition',
+    suggestedBannerFile: 'pack137-camping-banner.gif',
+  },
+  {
+    id: 'derby',
+    label: 'Pinewood Derby',
+    editionLabel: 'Race Day Edition',
+    suggestedBannerFile: 'pack137-derby-banner.gif',
+  },
+  {
+    id: 'spring',
+    label: 'Spring',
+    editionLabel: 'Spring Edition',
+    suggestedBannerFile: 'pack137-spring-banner.gif',
+  },
+  {
+    id: 'summer',
+    label: 'Summer',
+    editionLabel: 'Summer Edition',
+    suggestedBannerFile: 'pack137-summer-banner.gif',
+  },
+];
+
+export const VALID_STUDIO_THEMES = new Set<StudioTheme>(STUDIO_THEMES.map((t) => t.id));
 
 export interface StudioQuote {
   id: string;
@@ -605,7 +655,7 @@ export function parseStudioDraft(raw: string): StudioDocument | null {
     return {
       kind: 'pack137-studio-draft',
       version: 2,
-      theme: candidate.theme === 'holiday' ? 'holiday' : 'standard',
+      theme: VALID_STUDIO_THEMES.has(candidate.theme) ? candidate.theme : 'standard',
       issue: typeof candidate.issue === 'string' ? candidate.issue : 'December 2026',
       cards: candidate.cards,
     };

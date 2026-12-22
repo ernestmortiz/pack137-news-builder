@@ -3,6 +3,7 @@ import { lintOutput } from '../../core/lint-output';
 import type { PackSettings } from '../../core/settings';
 import {
   CARD_KIND_META,
+  STUDIO_THEMES,
   cardSummaryTitle,
   createEmptyCard,
   duplicateCard,
@@ -13,6 +14,7 @@ import {
   type StudioCard,
   type StudioCardKind,
   type StudioDocument,
+  type StudioTheme,
 } from '../../core/studio';
 import { STUDIO_TEMPLATES } from '../../core/studio-templates';
 import { renderStudio } from '../../templates/studio/render-studio';
@@ -293,22 +295,22 @@ export function StudioApp({ getSettings }: Props) {
           <button type="button" class="st-btn" onClick={() => setShowTemplates(true)}>
             Templates
           </button>
-          <div class="st-segmented" role="group" aria-label="Newsletter theme">
-            <button
-              type="button"
-              class={`st-seg-btn ${doc.theme === 'standard' ? 'is-active' : ''}`}
-              onClick={() => commit({ ...doc, theme: 'standard' })}
+          <label class="st-theme-wrap" aria-label="Newsletter theme">
+            <span class="st-meta">Theme</span>
+            <select
+              class="st-input st-theme-select"
+              value={doc.theme}
+              onChange={(e) =>
+                commit({ ...doc, theme: (e.target as HTMLSelectElement).value as StudioTheme })
+              }
             >
-              Standard
-            </button>
-            <button
-              type="button"
-              class={`st-seg-btn ${doc.theme === 'holiday' ? 'is-active' : ''}`}
-              onClick={() => commit({ ...doc, theme: 'holiday' })}
-            >
-              Holiday Edition
-            </button>
-          </div>
+              {STUDIO_THEMES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             type="button"
             class="st-btn"

@@ -26,18 +26,22 @@ describe('Studio templates & renderer', () => {
     }
   });
 
-  it('renders every card kind cleanly in both standard and holiday themes', () => {
+  it('renders every card kind cleanly in all 7 themes', () => {
     const kinds = Object.keys(CARD_KIND_META) as StudioCardKind[];
-    for (const theme of ['standard', 'holiday'] as const) {
+    const themes = ['standard', 'holiday', 'fall', 'camping', 'derby', 'spring', 'summer'] as const;
+    for (const theme of themes) {
       const doc: StudioDocument = {
         kind: 'pack137-studio-draft',
         version: 2,
         theme,
-        issue: 'December 2026',
+        issue: 'Test Issue',
         cards: kinds.map((k) => createEmptyCard(k)),
       };
       const html = renderStudio(doc);
       expect(lintOutput(html, { monthly: true })).toEqual([]);
+      if (theme === 'derby') {
+        expect(html).toContain('table-layout:fixed');
+      }
     }
   });
 
