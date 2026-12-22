@@ -34,6 +34,7 @@ test('remote resources pasted or typed never cause a request to another host', a
 }) => {
   const seen = await guard(context);
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
 
   // Converter: paste, open every preview, copy.
   await page.getByLabel('Paste the old HTML here').fill(`<p>Hello there</p>${remote}`);

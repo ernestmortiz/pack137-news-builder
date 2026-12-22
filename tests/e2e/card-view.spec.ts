@@ -67,6 +67,7 @@ const overflow = (page: Page) =>
 
 async function paste(page: Page, html: string) {
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(html);
   await expect(page.getByRole('heading', { name: 'Edit the announcement' })).toBeVisible();
 }

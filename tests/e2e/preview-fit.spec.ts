@@ -7,6 +7,7 @@ const input = readFileSync('tests/fixtures/weekly/1-pack-calendar.input.html', '
 async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(input);
   await expect(page.getByRole('heading', { name: 'Edit the announcement' })).toBeVisible();
   const iframe = page.locator('iframe[title="Preview, 600 pixels wide"]');

@@ -73,6 +73,7 @@ for (const width of widths) {
       const seen = await guard(context);
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
+      await page.getByRole('tab', { name: 'Convert HTML' }).click();
       const html = readFileSync(join(fixtures, 'weekly', `${f.name}.input.html`), 'utf8');
       await page.getByLabel('Paste the old HTML here').fill(html);
       await expect(page.getByRole('heading', { name: 'Edit the announcement' })).toBeVisible();
