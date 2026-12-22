@@ -71,7 +71,7 @@ export const letterFrame = (page: Page, width: number) =>
 export const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
 
 export async function openLetter(page: Page) {
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await expect(panel(page).getByRole('heading', { name: 'Edit the letter' })).toBeVisible();
 }
 

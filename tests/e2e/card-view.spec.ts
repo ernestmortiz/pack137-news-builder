@@ -67,6 +67,7 @@ const overflow = (page: Page) =>
 
 async function paste(page: Page, html: string) {
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(html);
   await expect(page.getByRole('heading', { name: 'Edit the announcement' })).toBeVisible();
 }
@@ -434,6 +435,7 @@ test('"Change in the form" on a date opens the form with that date field in focu
   await expect(page.getByLabel('Date', { exact: true }).first()).toBeVisible();
   // The jump does not change the remembered choice.
   await page.reload();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(input('1-pack-calendar'));
   await expect(card(page)).toBeVisible();
   expect(seen.errors).toEqual([]);
@@ -499,6 +501,7 @@ test('the view choice survives a reload, and the keyboard operates the switch', 
   await expect(inForm(page)).toHaveAttribute('aria-pressed', 'true');
 
   await page.reload();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(input('4-in-the-news'));
   await expect(page.locator('.form')).toBeVisible();
   await expect(inForm(page)).toHaveAttribute('aria-pressed', 'true');
@@ -513,6 +516,7 @@ test('the view choice survives a reload, and the keyboard operates the switch', 
   await expect(onCard(page)).toBeFocused();
 
   await page.reload();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(input('4-in-the-news'));
   await expect(card(page)).toBeVisible();
   expect(seen.errors).toEqual([]);
@@ -552,6 +556,7 @@ test('the same edits give the same HTML on the card and in the form', async ({ p
   const fromCard = await copied(page);
 
   await page.reload();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(input('1-pack-calendar'));
   await inForm(page).click();
   await expect(page.locator('.form')).toBeVisible();

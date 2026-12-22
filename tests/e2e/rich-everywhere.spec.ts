@@ -49,13 +49,14 @@ const overflow = (page: Page) =>
 
 async function paste(page: Page, html: string) {
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await weekly(page).getByLabel('Paste the old HTML here').fill(html);
   await expect(page.getByRole('heading', { name: 'Edit the announcement' })).toBeVisible();
 }
 
 async function openLetter(page: Page) {
   await page.goto('/');
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await expect(monthly(page).getByRole('heading', { name: 'Edit the letter' })).toBeVisible();
 }
 
@@ -113,7 +114,7 @@ test('Monthly letter: the box edits, undo works, it saves and a reload restores 
   await expect(intro.locator('strong')).toHaveCount(1);
   await expect(monthly(page).getByText(/^Saved on this device at /)).toBeVisible();
   await page.reload();
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await monthly(page)
     .getByRole('button', { name: /^Keep working on the / })
     .click();
@@ -176,10 +177,11 @@ test('Show codes: typed codes appear, edits carry over, the box shows the result
 
   // Remembered on this device, and shared with the monthly letter.
   await page.reload();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await weekly(page).getByLabel('Paste the old HTML here').fill(DEN15);
   await expect(weekly(page).getByRole('checkbox', { name: 'Show codes' })).toBeChecked();
   await expect(weekly(page).locator('textarea.rich').first()).toBeVisible();
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await expect(monthly(page).getByRole('checkbox', { name: 'Show codes' })).toBeChecked();
   await expect(monthly(page).getByRole('textbox', { name: 'Intro paragraph' })).toHaveJSProperty(
     'tagName',
@@ -188,7 +190,7 @@ test('Show codes: typed codes appear, edits carry over, the box shows the result
   // Turning it off here turns it off for the weekly screen too.
   await monthly(page).getByRole('checkbox', { name: 'Show codes' }).uncheck();
   await expect(monthly(page).locator('textarea.rich')).toHaveCount(0);
-  await page.getByRole('tab', { name: 'Weekly announcement' }).click();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await expect(weekly(page).getByRole('checkbox', { name: 'Show codes' })).not.toBeChecked();
   expect(seen.errors).toEqual([]);
   expect(seen.remote).toEqual([]);
@@ -240,7 +242,7 @@ test('360px wide: no sideways scroll with the boxes, in either screen', async ({
   await weekly(page).getByRole('checkbox', { name: 'Show codes' }).check();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await weekly(page).getByRole('checkbox', { name: 'Show codes' }).uncheck();
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await expect(monthly(page).getByRole('textbox', { name: 'Intro paragraph' })).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });

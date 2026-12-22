@@ -67,7 +67,7 @@ const overflow = (page: Page) =>
 
 async function openLetter(page: Page) {
   await page.goto('/');
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await expect(panel(page).getByRole('heading', { name: 'Edit the letter' })).toBeVisible();
 }
 
@@ -106,7 +106,7 @@ async function boldFirstWord(page: Page, target: Locator) {
 }
 
 async function pasteWeekly(page: Page, html: string) {
-  await page.getByRole('tab', { name: 'Weekly announcement' }).click();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(html);
   await expect(page.getByRole('heading', { name: 'Edit the announcement' })).toBeVisible();
 }
@@ -230,7 +230,7 @@ test('"Change in the form" on a Coming up date opens the form with that date in 
   await expect(inForm(page)).toHaveAttribute('aria-pressed', 'true');
   await panel(page).getByRole('button', { name: 'Download draft' }).focus();
   await page.reload();
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await panel(page)
     .getByRole('button', { name: /^Start a blank letter$/ })
     .click();
@@ -299,7 +299,7 @@ test('one view choice is shared: form on the weekly screen means form on the let
   await expect(weekly(page).locator('.form')).toBeVisible();
 
   // The letter, opened for the first time, follows the weekly choice.
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await expect(form(page)).toBeVisible();
   await expect(inForm(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(card(page)).toHaveCount(0);
@@ -307,7 +307,7 @@ test('one view choice is shared: form on the weekly screen means form on the let
   // Choosing the card on the letter changes the weekly screen too, with no reload.
   await onCard(page).click();
   await expect(card(page)).toBeVisible();
-  await page.getByRole('tab', { name: 'Weekly announcement' }).click();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await expect(weekly(page).locator('.ec')).toBeVisible();
   await expect(weekly(page).getByRole('button', { name: 'Edit on the card' })).toHaveAttribute(
     'aria-pressed',
@@ -315,9 +315,9 @@ test('one view choice is shared: form on the weekly screen means form on the let
   );
 
   // And the other way: the form chosen on the letter reaches the weekly screen.
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await inForm(page).click();
-  await page.getByRole('tab', { name: 'Weekly announcement' }).click();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await expect(weekly(page).locator('.form')).toBeVisible();
   expect(seen.errors).toEqual([]);
   expect(seen.remote).toEqual([]);
@@ -328,7 +328,7 @@ test('a letter opened after the form was chosen on the weekly screen starts in t
 }) => {
   await openLetter(page);
   await inForm(page).click();
-  await page.getByRole('tab', { name: 'Weekly announcement' }).click();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(DEN15);
   await expect(weekly(page).locator('.form')).toBeVisible();
   await expect(weekly(page).getByRole('button', { name: 'Edit in the form' })).toHaveAttribute(
@@ -348,7 +348,7 @@ test('reload keeps the letter and the view, in the form and on the card', async 
   await inForm(page).click();
   await expect(form(page)).toBeVisible();
   await page.reload();
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await panel(page)
     .getByRole('button', { name: /^Keep working on the / })
     .click();
@@ -360,7 +360,7 @@ test('reload keeps the letter and the view, in the form and on the card', async 
   await box(page, 'Summary line').fill('Kept on the card');
   await expect(panel(page).getByText(/^Saved on this device at/)).toBeVisible();
   await page.reload();
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await panel(page)
     .getByRole('button', { name: /^Keep working on the / })
     .click();
@@ -414,7 +414,7 @@ test('the same edits give the same letter HTML on the card and in the form', asy
   const fromCard = await copyLetter(page);
 
   await page.reload();
-  await page.getByRole('tab', { name: 'Monthly letter' }).click();
+  await page.getByRole('tab', { name: 'Legacy letter' }).click();
   await panel(page)
     .getByRole('button', { name: /^Start a blank letter$/ })
     .click();
@@ -536,7 +536,7 @@ test('the saved-work hint shows with the save status on both views, and not on t
   await inForm(page).click();
   await expect(panel(page).getByText(hint)).toBeVisible();
   // The weekly screen does not save, so it says nothing about saving.
-  await page.getByRole('tab', { name: 'Weekly announcement' }).click();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await expect(weekly(page).getByText(/Saved in this browser/)).toHaveCount(0);
   await expect(weekly(page).getByText(/Saved on this device/)).toHaveCount(0);
 });

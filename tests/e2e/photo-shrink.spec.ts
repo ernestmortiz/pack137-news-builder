@@ -216,6 +216,7 @@ test('a file that is not a photo gets a plain message and the form still works',
 test('the converter has the button and it fits at 360 px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   const html = readFileSync(
     fileURLToPath(new URL('../fixtures/weekly/4-in-the-news.input.html', import.meta.url)),
     'utf8',

@@ -297,6 +297,7 @@ try {
   );
 
   /* ---------- c. paste an announcement, fill the form, copy ---------- */
+  await clickTab('Convert HTML');
   const input = readFileSync(
     join(root, 'tests/fixtures/weekly/1-pack-calendar.input.html'),
     'utf8',
@@ -377,7 +378,7 @@ try {
   // c0 chose "Edit in the form", and the letter shares that choice. Choose the card again on the
   // converter, so the letter opens the way a new user sees it (editor step 4).
   await clickButton('Edit on the card');
-  await clickTab('Monthly letter');
+  await clickTab('Legacy letter');
   await waitFor(
     () => pageWith(`return !!buttonNamed('Download draft');`),
     'the Download draft button',
@@ -479,7 +480,8 @@ try {
 
   /* ---------- e. Shrink a photo: the picker opens, and a JPEG saves ---------- */
   const converterTab = await pageWith(`
-    const t = Array.from(document.querySelectorAll('[role=tab]'))[0];
+    const t = Array.from(document.querySelectorAll('[role=tab]')).find((el) => el.textContent.trim() === 'Convert HTML');
+    if (!t) throw new Error('no Convert HTML tab');
     t.click();
     return t.textContent.trim();
   `);
@@ -541,7 +543,7 @@ try {
 
   /* ---------- f. saved work survives a force-stop ---------- */
   const typed = 'A busy month of camp and cars';
-  await clickTab('Monthly letter');
+  await clickTab('Legacy letter');
   await waitFor(() => pageWith(`return !!labelled('Summary line');`), 'the Summary line field');
   await pageWith(
     `const f = document.querySelector('#panel-monthly') ? labelled('Summary line', document.querySelector('#panel-monthly')) : null; if (!f) throw new Error('no field'); setValue(f, ${JSON.stringify(typed)}); return true;`,
@@ -565,7 +567,7 @@ try {
     () => page('document.readyState === "complete" && !!document.querySelector("footer")'),
     'the app to load again',
   );
-  await clickTab('Monthly letter');
+  await clickTab('Legacy letter');
   const offered = await waitFor(
     () =>
       pageWith(`

@@ -38,6 +38,7 @@ const frame = (page: Page, width: number) =>
 /** Pastes the snippet into the big box and switches to the Message layout. */
 async function openMessage(page: Page, html = DEN15): Promise<Locator> {
   await page.goto('/');
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await page.getByLabel('Paste the old HTML here').fill(html);
   await expect(page.getByRole('heading', { name: 'Edit the announcement' })).toBeVisible();
   await page.getByRole('radio', { name: /^Message/ }).check();

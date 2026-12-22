@@ -43,6 +43,7 @@ for (const seed of SEEDS) {
     const paste = generatePaste(seed);
     const seen = await watch(context, page);
     await page.goto('/');
+    await page.getByRole('tab', { name: 'Convert HTML' }).click();
     await page.getByLabel('Paste the old HTML here').fill(paste);
     await expect(
       page.getByRole('heading', { name: 'Edit the announcement' }),
