@@ -177,6 +177,7 @@ test('Show codes: typed codes appear, edits carry over, the box shows the result
 
   // Remembered on this device, and shared with the monthly letter.
   await page.reload();
+  await page.getByRole('tab', { name: 'Convert HTML' }).click();
   await weekly(page).getByLabel('Paste the old HTML here').fill(DEN15);
   await expect(weekly(page).getByRole('checkbox', { name: 'Show codes' })).toBeChecked();
   await expect(weekly(page).locator('textarea.rich').first()).toBeVisible();
