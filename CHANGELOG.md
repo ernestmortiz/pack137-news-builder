@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.0.0 (2026-12-22)
+
+- **Newsletter Studio v2 (new default tab):** Preact-powered template-first 3-pane visual editor (Sections list, live 360/390/600px preview, Focused Card Inspector) with Undo/Redo, autosave, Draft JSON save/load, and one-click Copy HTML for TroopTrack.
+- **7 Themes and starter templates:** Standard, Holiday Edition, Fall, Camping, Pinewood Derby Edition (with email-safe CSS table checkered stripe), Spring, and Summer, plus Weekly and Monthly starter templates.
+- **11 email-safe card blocks:** Header and intro (with animated GIF banner slot), Story, Date list, Pack dues (with stat band), Fundraising, Den spotlight (with equal photo pair), Service recap (with 460px GIF slot and shout-out), Stats and details, Help wanted (gold card with inline-block button), On the horizon (alternating rows), and Photo ask.
+- **Photo Tools tab:** Client-side Equal Photo Pair Cropper (16:10, 4:3, 3:2 with focal sliders and JPG download) and TroopTrack HTML Cleaner (strips `fr-*` classes, `status="OK"`, `id="isPasted"`, and `data-fr-*` attributes).
+- **Secondary tabs preserved:** Convert HTML (existing converter), Legacy letter, and Settings.
+
 ## 1.2.2 (2026-11-25)
 
 - The previews now show the most popular widths: an Android phone (360 pixels), an iPhone (390) and a desktop (600). They replace 250, a rare folding phone cover screen, and 375. The card width buttons match.
