@@ -1,3 +1,4 @@
+import preact from '@preact/preset-vite';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import pkg from './package.json' with { type: 'json' };
@@ -42,7 +43,7 @@ function openFromDisk(): Plugin {
 // base './' keeps every asset path relative, so dist/ can be dropped on any host or subfolder.
 export default defineConfig({
   base: './',
-  plugins: [openFromDisk()],
+  plugins: [preact(), openFromDisk()],
   build: {
     modulePreload: false,
     rollupOptions: { output: { format: 'iife', inlineDynamicImports: true } },

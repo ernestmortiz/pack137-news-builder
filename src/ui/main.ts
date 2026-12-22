@@ -1,3 +1,4 @@
+import { h, render } from 'preact';
 import { color, fontStack } from '../config/tokens';
 import { packConfig } from '../config/pack.config';
 import { mountConverter } from './converter';
@@ -15,16 +16,21 @@ import {
 import { createDeviceStorage } from './storage';
 import { installErrorNotice } from './error-notice';
 import { flushAll } from './safety';
+import { StudioApp } from './studio/StudioApp';
+import { PhotoTools } from './studio/PhotoTools';
 import './styles.css';
+import './studio/studio.css';
 
-type Screen = 'converter' | 'monthly' | 'settings';
+type Screen = 'studio' | 'photos' | 'converter' | 'monthly' | 'settings';
 
 const screens: Record<Screen, { tab: string; title: string }> = {
-  converter: { tab: 'Weekly announcement', title: 'Announcement Converter' },
-  monthly: { tab: 'Monthly letter', title: `${packConfig.monthlyTitle} editor` },
+  studio: { tab: 'Newsletter Studio', title: 'Newsletter Studio' },
+  photos: { tab: 'Photo Tools', title: 'Photo Tools' },
+  converter: { tab: 'Convert HTML', title: 'Announcement Converter' },
+  monthly: { tab: 'Legacy letter', title: `${packConfig.monthlyTitle} editor` },
   settings: { tab: 'Settings', title: 'Settings' },
 };
-const order: Screen[] = ['converter', 'monthly', 'settings'];
+const order: Screen[] = ['studio', 'photos', 'converter', 'monthly', 'settings'];
 
 function applyTokens(root: HTMLElement): void {
   const vars: Record<string, string> = {
@@ -120,6 +126,14 @@ function mount(app: HTMLElement): void {
   const panels = {} as Record<Screen, HTMLElement>;
   const buttons = {} as Record<Screen, HTMLButtonElement>;
 
+  const studioHost = el('div', { id: 'studio-root' });
+  panels.studio = el('div', { className: 'panel', id: 'panel-studio' }, [studioHost]);
+  render(h(StudioApp, { getSettings: () => settings.get() }), studioHost);
+
+  const photosHost = el('div', { id: 'photos-root' });
+  panels.photos = el('div', { className: 'panel', id: 'panel-photos' }, [photosHost]);
+  render(h(PhotoTools, null), photosHost);
+
   const converter = el('div', { className: 'panel', id: 'panel-converter' }, [
     el('h2', { textContent: screens.converter.title }),
   ]);
@@ -188,7 +202,7 @@ function mount(app: HTMLElement): void {
   });
   skip.addEventListener('click', (event) => {
     event.preventDefault();
-    const open = order.find((k) => !panels[k].hidden) ?? 'converter';
+    const open = order.find((k) => !panels[k].hidden) ?? 'studio';
     skipTarget(panels[open]).focus();
   });
 
@@ -202,13 +216,19 @@ function mount(app: HTMLElement): void {
       noticeBox,
       otherTab,
       tabs,
-      el('main', { id: 'main-content' }, [panels.converter, panels.monthly, panels.settings]),
+      el('main', { id: 'main-content' }, [
+        panels.studio,
+        panels.photos,
+        panels.converter,
+        panels.monthly,
+        panels.settings,
+      ]),
       el('footer', {
         textContent: `Version ${__APP_VERSION__}. This tool never sends what you paste or type anywhere.`,
       }),
     ]),
   );
-  select('converter');
+  select('studio');
 }
 
 const app = document.getElementById('app');

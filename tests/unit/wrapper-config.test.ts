@@ -63,7 +63,10 @@ describe('desktop wrapper configuration', () => {
       dependencies?: Record<string, string>;
       devDependencies?: Record<string, string>;
     };
-    expect(Object.keys(pkg.dependencies ?? {})).toEqual([]);
+    const tauriDeps = Object.keys(pkg.dependencies ?? {}).filter((n) =>
+      n.startsWith('@tauri-apps/'),
+    );
+    expect(tauriDeps).toEqual([]);
     const tauriDev = Object.keys(pkg.devDependencies ?? {}).filter((n) =>
       n.startsWith('@tauri-apps/'),
     );
