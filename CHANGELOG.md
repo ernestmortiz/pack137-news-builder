@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2.0.1 (2026-12-25)
+
+- **TroopTrack send-safety fix:** Removed HTML comments, Outlook conditional comments (`<!--[if mso]>`, `<!--[if !mso]><!-->`), VML/Office XML tags (`<v:roundrect>`, `<w:anchorlock/>`, `<o:OfficeDocumentSettings>`), hidden preheader `<div>`s (`display:none`, `mso-hide:all`), and zero-width filler entities (`&#847;&zwnj;`) from both Newsletter Studio v2 and legacy letter output. These caused TroopTrack's mailer to stall/reject messages.
+- **Preserved full styling:** Animated GIFs, `border-radius`, `text-transform`, `white-space`, `letter-spacing`, `border-collapse`, `target="_blank"`, `rel="noopener noreferrer"`, and the `Inter` font stack remain intact (all confirmed safe in live TroopTrack send tests).
+- **Updated TroopTrack HTML Cleaner:** Also strips hidden preheaders, VML/MSO blocks, HTML comments, and zero-width entities from pasted HTML.
+
 ## 2.0.0 (2026-12-22)
 
 - **Newsletter Studio v2 (new default tab):** Preact-powered template-first 3-pane visual editor (Sections list, live 360/390/600px preview, Focused Card Inspector) with Undo/Redo, autosave, Draft JSON save/load, and one-click Copy HTML for TroopTrack.
