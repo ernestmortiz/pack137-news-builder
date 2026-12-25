@@ -87,12 +87,12 @@ describe('finishPhotos: the November round trip', () => {
     expect(lintOutput(result.html, { monthly: true })).toEqual([]);
   });
 
-  it('keeps conditional comments, VML and the preview div byte for byte', () => {
+  it('keeps all non-image markup byte for byte and emits no MSO conditionals or VML', () => {
     const strip = (s: string): string => s.replace(/<img [^>]*>/g, '');
     const result = finishPhotos(pasted, spots, OPTIONS);
     expect(strip(result.html)).toBe(strip(pasted));
-    expect(result.html).toContain('<!--[if mso]>');
-    expect(result.html).toContain('v:roundrect');
+    expect(result.html).not.toContain('<!--[if mso]>');
+    expect(result.html).not.toContain('v:roundrect');
   });
 
   it('changes nothing on a second run', () => {

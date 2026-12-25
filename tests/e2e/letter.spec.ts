@@ -187,15 +187,16 @@ test('Copy letter HTML puts exactly the code shown on the clipboard and it lints
   const copied = await clipboard(page);
   await showCode(page);
   expect(copied).toBe(await codeBox(page).inputValue());
-  expect(copied).toMatch(/^<div\b/);
-  expect(copied.slice(0, 400)).toContain('display:none');
+  expect(copied).toMatch(/^<table\b/);
+  expect(copied).not.toContain('display:none');
+  expect(copied).not.toContain('<!--');
+  expect(copied).not.toContain('v:roundrect');
+  expect(copied).not.toContain('&zwnj;');
   expect(copied).toContain('Copy me please');
   expect(copied).toMatch(/About an? \d+ minute read\./);
   expect(lintOutput(copied, { monthly: true })).toEqual([]);
-  // Outlook conditional comments may hold a style block (spec 6), so look outside them.
-  const outsideMso = copied.replace(/<!--\[if mso\]>[\s\S]*?<!\[endif\]-->/g, '');
-  expect(outsideMso).not.toMatch(/<script|<style|\sclass=|\sid=|\sdata-/i);
-  expect(outsideMso).not.toContain(String.fromCharCode(0x2014));
+  expect(copied).not.toMatch(/<script|<style|\sclass=|\sid=|\sdata-/i);
+  expect(copied).not.toContain(String.fromCharCode(0x2014));
 
   expect(seen.errors).toEqual([]);
   expect(seen.remote).toEqual([]);

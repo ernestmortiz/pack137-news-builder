@@ -7,7 +7,7 @@ import { formatDate, formatDateTime, isValidDate } from '../../core/dates';
 import { emDashesToCommas } from '../../core/helpers/text';
 import { LETTER_HEADINGS, type LetterForm } from '../../core/letter';
 import { defaultSettings, isBareEmail, type PackSettings } from '../../core/settings';
-import { anchor, esc, escAttr, isEmptyRich, lines, richText, safeUrl } from '../components';
+import { anchor, esc, isEmptyRich, lines, richText, safeUrl } from '../components';
 import {
   BODY_TEXT,
   bodyText,
@@ -103,7 +103,7 @@ export function aroundRows(a: LetterForm['around']): string {
 
 const PANEL_P = `color:${color.navy};font-size:16px;line-height:1.5;`;
 
-/** Full-width button: VML for Outlook, a table for everything else. Empty without a usable link. */
+/** Full-width table button (no VML/MSO comments for TroopTrack compatibility). Empty without a usable link. */
 function wideButton(text: string, url: string): string {
   const href = safeUrl(url);
   if (href === null || text.trim() === '') return '';
@@ -113,21 +113,13 @@ function wideButton(text: string, url: string): string {
     `display:block;padding:14px 20px;color:${color.white};font-size:16px;font-weight:700;` +
     `line-height:20px;text-decoration:none;border-radius:${radius.control}px;`;
   return lines(
-    '<!--[if mso]>',
-    `<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${escAttr(href)}" style="height:48px;v-text-anchor:middle;width:512px;" arcsize="17%" stroke="f" fillcolor="${navy}">`,
-    '  <w:anchorlock/>',
-    `  <center style="color:${color.white};font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${label}</center>`,
-    '</v:roundrect>',
-    '<![endif]-->',
-    '<!--[if !mso]><!-->',
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">',
     '  <tr>',
-    `    <td align="center" bgcolor="${navy}" style="background-color:${navy};border-radius:${radius.control}px;mso-padding-alt:14px 20px;">`,
+    `    <td align="center" bgcolor="${navy}" style="background-color:${navy};border-radius:${radius.control}px;">`,
     `      ${anchor(href, style, label)}`,
     '    </td>',
     '  </tr>',
     '</table>',
-    '<!--<![endif]-->',
   );
 }
 

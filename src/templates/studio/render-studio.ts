@@ -46,17 +46,7 @@ function inlineButton(label: string, url: string, tone: 'navy' | 'lavender' = 'n
   const bg = tone === 'navy' ? color.navy : color.lavender;
   const fg = tone === 'navy' ? color.white : color.navy;
   const style = `display:inline-block;background-color:${bg};padding:13px 22px;color:${fg};font-size:16px;font-weight:700;line-height:18px;text-decoration:none;border-radius:${R_CTRL};`;
-  return lines(
-    '<!--[if mso]>',
-    `<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${escAttr(href)}" style="height:44px;v-text-anchor:middle;width:240px;" arcsize="18%" stroke="f" fillcolor="${bg}">`,
-    '  <w:anchorlock/>',
-    `  <center style="color:${fg};font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;">${esc(label.trim())}</center>`,
-    '</v:roundrect>',
-    '<![endif]-->',
-    '<!--[if !mso]><!-->',
-    anchor(href, style, esc(label.trim())),
-    '<!--<![endif]-->',
-  );
+  return anchor(href, style, esc(label.trim()));
 }
 
 function renderPhoto(photo: StudioPhotoRef, fallbackWidth = 552, margin = '0 0 14px 0'): string {
@@ -845,39 +835,17 @@ export function renderStudio(
   doc: StudioDocument,
   settings: PackSettings = defaultSettings(),
 ): string {
-  const masthead = doc.cards.find((c) => c.enabled && c.kind === 'masthead');
-  const readTime = studioReadTimeText(doc);
-  const previewBase =
-    masthead && masthead.kind === 'masthead' && masthead.summary.trim() !== ''
-      ? masthead.summary.trim()
-      : `${doc.issue.trim()} Pack 137 newsletter.`;
-  const previewText = `${previewBase} ${readTime}`;
-
   const renderedCards = doc.cards
     .filter((c) => c.enabled)
     .map((card, index) => renderCard(card, doc.theme, doc, settings, index > 0));
 
   return lines(
-    '<!--[if mso]>',
-    '<noscript>',
-    '  <xml>',
-    '    <o:OfficeDocumentSettings>',
-    '      <o:PixelsPerInch>96</o:PixelsPerInch>',
-    '    </o:OfficeDocumentSettings>',
-    '  </xml>',
-    '</noscript>',
-    '<![endif]-->',
-    '<!-- Preview text -->',
-    `<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">${esc(previewText)} &#847;&zwnj; &#847;&zwnj; &#847;&zwnj; &#847;&zwnj; &#847;&zwnj; &#847;&zwnj;&nbsp;</div>`,
-    '',
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:${color.greyPage};border:0;border-collapse:collapse;${FONT}">`,
     '  <tr>',
     '    <td align="center" style="border:0;padding:16px 8px;">',
-    `      <!--[if mso]><table role="presentation" width="${maxEmailWidth}" cellpadding="0" cellspacing="0" border="0" style="border:0;border-collapse:collapse;"><tr><td style="border:0;"><![endif]-->`,
     `      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:${maxEmailWidth}px;margin:0 auto;border:0;border-collapse:collapse;${FONT}">`,
     ...renderedCards,
     '      </table>',
-    '      <!--[if mso]></td></tr></table><![endif]-->',
     '    </td>',
     '  </tr>',
     '</table>',

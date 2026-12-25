@@ -21,6 +21,11 @@ describe('Studio templates & renderer', () => {
       const html = renderStudio(doc);
       expect(lintOutput(html, { monthly: true })).toEqual([]);
       expect(html).not.toContain(EM_DASH);
+      expect(html).not.toContain('<!--');
+      expect(html).not.toContain('v:roundrect');
+      expect(html).not.toContain('display:none');
+      expect(html).not.toContain('mso-hide');
+      expect(html).not.toContain('&zwnj;');
       expect(studioWordCount(doc)).toBeGreaterThan(0);
       expect(studioReadTimeText(doc)).toMatch(/^About (a|an) \d+ minute read\.$/);
     }
@@ -100,5 +105,23 @@ describe('cleanTroopTrackHtml', () => {
     expect(res.html).toContain('height:auto');
     expect(res.html).toContain('display:block');
     expect(res.html).toContain('alt="Pack 137 photo"');
+  });
+
+  it('strips HTML comments, MSO/VML blocks, hidden preheaders, and zero-width entities', () => {
+    const dirty =
+      '<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->' +
+      '<!-- Preview text -->' +
+      '<div style="display:none;mso-hide:all;">Hidden &#847;&zwnj;&nbsp;</div>' +
+      '<!--[if mso]><v:roundrect href="https://example.org"><w:anchorlock/></v:roundrect><![endif]-->' +
+      '<!--[if !mso]><!--><a href="https://example.org" style="border-radius:8px;">Click</a><!--<![endif]-->';
+    const res = cleanTroopTrackHtml(dirty);
+    expect(res.removedArtifacts).toBeGreaterThanOrEqual(4);
+    expect(res.html).not.toContain('<!--');
+    expect(res.html).not.toContain('v:roundrect');
+    expect(res.html).not.toContain('o:OfficeDocumentSettings');
+    expect(res.html).not.toContain('display:none');
+    expect(res.html).not.toContain('&zwnj;');
+    expect(res.html).toContain('border-radius:8px;');
+    expect(res.html).toContain('<a href="https://example.org"');
   });
 });

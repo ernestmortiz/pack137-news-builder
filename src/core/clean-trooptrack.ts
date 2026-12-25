@@ -15,6 +15,23 @@ export function cleanTroopTrackHtml(input: string): CleanTroopTrackResult {
 
   let out = input;
 
+  // Strip TroopTrack send blockers: hidden preheaders, VML/MSO conditional blocks, HTML comments,
+  // and zero-width filler entities (while preserving border-radius, fonts, GIFs, and safe attributes).
+  const sendBlockerPatterns: RegExp[] = [
+    /<!--\s*Preview text\s*-->\s*<div[^>]*display\s*:\s*none[^>]*>[\s\S]*?<\/div>\s*/gi,
+    /<div[^>]*display\s*:\s*none[^>]*>[\s\S]*?<\/div>\s*/gi,
+    /<!--\[if\s+mso\]>\s*<v:roundrect[\s\S]*?<!\[endif\]-->/gi,
+    /<!--[\s\S]*?-->/g,
+    /&#847;|&zwnj;|&#8203;|&zwj;|\u034f|\u200c|\u200b/gi,
+  ];
+
+  for (const pat of sendBlockerPatterns) {
+    out = out.replace(pat, () => {
+      removedArtifacts += 1;
+      return '';
+    });
+  }
+
   const stripPatterns: RegExp[] = [
     /\s+class="[^"]*\bfr-[^"]*"/gi,
     /\s+status="OK"/gi,
