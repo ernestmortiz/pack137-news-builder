@@ -111,13 +111,14 @@ function full(): LetterForm {
 const lint = (html: string) => lintOutput(html, { monthly: true });
 
 describe('renderLetter: structure', () => {
-  it('starts with the hidden preview text div holding the summary and the read time', () => {
+  it('starts directly with the outer table (no hidden preheader div or MSO comments)', () => {
     const l = full();
     const html = renderLetter(l);
-    expect(html.startsWith('<div style="display:none;')).toBe(true);
-    const preview = /^<div[^>]*>([^<]*)<\/div>/.exec(html)?.[1] ?? '';
-    expect(preview.startsWith(`${l.summary} ${readTimeText(letterWords(l))} `)).toBe(true);
-    expect(preview).toContain('&zwnj;');
+    expect(html.startsWith('<table role="presentation"')).toBe(true);
+    expect(html).not.toContain('display:none');
+    expect(html).not.toContain('mso-hide');
+    expect(html).not.toContain('&zwnj;');
+    expect(html).not.toContain('<!--');
   });
 
   it('appends the read time to the summary line', () => {
@@ -126,10 +127,10 @@ describe('renderLetter: structure', () => {
     expect(html).toMatch(new RegExp(`>\\s*${l.summary} ${readTimeText(letterWords(l))}\\s*</td>`));
   });
 
-  it('uses a fixed 600 wrapper inside Outlook comments and a fluid centered card', () => {
+  it('uses a fluid centered 600px card without Outlook conditional comments', () => {
     const html = renderLetter(base());
-    expect(html).toContain('<!--[if mso]><table role="presentation" width="600"');
-    expect(html).toContain('<!--[if mso]></td></tr></table><![endif]-->');
+    expect(html).not.toContain('<!--[if mso]>');
+    expect(html).not.toContain('<!--');
     expect(html).toMatch(/width="100%"[^>]*style="width:100%;max-width:600px;[^"]*margin:0 auto;/);
     expect(html).not.toContain('calc(');
     expect(html).not.toContain('44%');
@@ -347,15 +348,13 @@ describe('renderLetter: coming up and on the horizon', () => {
     expect(renderLetter(l)).toContain('<strong>Sun Dec 6:</strong>');
   });
 
-  it('renders the button with VML and a table fallback, both with the same address', () => {
+  it('renders the button as a TroopTrack-safe table link without VML or conditional comments', () => {
     const html = renderLetter(full());
-    expect(html).toContain('<!--[if mso]>\n');
-    expect(html).toContain('<v:roundrect');
+    expect(html).not.toContain('<!--[if mso]>');
+    expect(html).not.toContain('<v:roundrect');
+    expect(html).not.toContain('<!--[if !mso]>');
     expect(html).toContain('href="mailto:a@b.org?subject=I%20can%20help"');
-    expect(html.match(/mailto:a@b\.org\?subject=I%20can%20help/g)?.length).toBe(2);
-    expect(html).toContain('<!--[if !mso]><!-->');
-    expect(html).toContain('<!--<![endif]-->');
-    expect(html).toContain('arcsize="17%"');
+    expect(html.match(/mailto:a@b\.org\?subject=I%20can%20help/g)?.length).toBe(1);
     expect(html).toContain('display:block;padding:14px 20px;');
   });
 
@@ -528,38 +527,24 @@ describe('renderLetter: escaping (ADR 0004)', () => {
     expect(lint(html)).toEqual([]);
   });
 
-  it('cannot break out of the conditional comments', () => {
+  it('emits no HTML comments or VML even with hostile input', () => {
     const html = renderLetter(hostile());
-    // Remove our own comments; no comment start or end may be left over.
-    const rest = html
-      .replace(/<!--\[if mso\]>[\s\S]*?<!\[endif\]-->/g, '')
-      .replace('<!--[if !mso]><!-->', '')
-      .replace('<!--<![endif]-->', '');
-    expect(rest).not.toContain('<!--');
-    expect(rest).not.toContain('-->');
-    const vml = /<!--\[if mso\]>\s*<v:roundrect[\s\S]*?<!\[endif\]-->/.exec(html)?.[0] ?? '';
-    expect(vml).not.toBe('');
-    // Inside the VML comment, the label is escaped and holds no raw terminator.
-    const inner = vml.slice('<!--[if mso]>'.length, vml.length - '<![endif]-->'.length);
-    expect(inner).not.toContain('-->');
-    expect(inner).not.toContain('<!--');
-    expect(inner).not.toContain('<![');
-    expect(inner).toContain('--&gt;');
-    expect(inner).toContain('&lt;![endif]--&gt;');
+    expect(html).not.toContain('<!--');
+    expect(html).not.toContain('-->');
+    expect(html).not.toContain('<v:roundrect');
+    expect(html).toContain('--&gt;');
+    expect(html).toContain('&lt;![endif]--&gt;');
   });
 
-  it('escapes a VML href with quotes and markup', () => {
+  it('escapes a button href with quotes and markup', () => {
     const l = full();
     l.comingUp.button.url = 'https://x.org/"><img src=x onerror=alert(1)>?a=1&b=2\'-->';
     const html = renderLetter(l);
-    const vml = /<v:roundrect[^>]*>/.exec(html)?.[0] ?? '';
-    expect(vml).toContain('href="https://x.org/&quot;&gt;');
-    expect(vml).not.toContain('<img');
-    expect(vml).not.toMatch(/href="[^"]*"[^>]*onerror/);
+    expect(html).not.toContain('<v:roundrect');
     expect(html).not.toContain('<img src=x');
-    expect(html).not.toMatch(/-->[^]*onerror=alert\(1\)>[^]*$/);
+    expect(html).not.toContain('-->');
     expect(lint(html)).toEqual([]);
-    // The ordinary link carries the same escaped value.
+    // The ordinary link carries the escaped value.
     expect(html).toContain('&amp;b=2&#39;--&gt;');
   });
 
@@ -596,11 +581,11 @@ describe('renderLetter: escaping (ADR 0004)', () => {
 });
 
 describe('renderLetter: read time text', () => {
-  it('matches readTimeText(letterWords(letter)) in the summary line and the preview', () => {
+  it('matches readTimeText(letterWords(letter)) in the summary line', () => {
     const l = full();
     const text = readTimeText(letterWords(l));
     const html = renderLetter(l);
-    expect(html.split(text).length - 1).toBe(2);
+    expect(html.split(text).length - 1).toBe(1);
   });
 
   it('counts only sections that are on', () => {
@@ -656,9 +641,10 @@ describe('renderLetter: review fixes', () => {
     expect(renderLetter(l)).toContain('<td style="padding:14px 24px 0 24px;');
   });
 
-  it('pads the preview text with about 80 invisible pairs', () => {
+  it('omits invisible preview filler pairs for TroopTrack compatibility', () => {
     const html = renderLetter(base());
-    expect(html.match(/&#847;&zwnj;/g)?.length).toBe(80);
+    expect(html).not.toContain('&#847;&zwnj;');
+    expect(html).not.toContain('&zwnj;');
     expect(lint(html)).toEqual([]);
   });
 

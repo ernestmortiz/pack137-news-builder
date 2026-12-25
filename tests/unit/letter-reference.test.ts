@@ -297,14 +297,13 @@ describe('monthly reference issue (spec 11.3): November 2026', () => {
     expectSameList('links', expected.links, actual.links);
   });
 
-  it('starts with a hidden preview div holding the summary and the read time', () => {
+  it('starts directly with the outer table (no hidden preview div for TroopTrack compatibility)', () => {
     const doc = parse(rendered);
     const first = doc.body.firstElementChild;
-    expect(first?.tagName, 'the first element must be the preview div').toBe('DIV');
-    expect(styleOf(first as Element)).toContain('display:none');
-    const text = spaces(first?.textContent ?? '');
-    expect(text.startsWith(`${draft.summary} ${readTime}`)).toBe(true);
-    // The reference says the same thing, with its own read time.
+    expect(first?.tagName, 'the first element must be the outer table').toBe('TABLE');
+    expect(rendered).not.toContain('display:none');
+    expect(rendered).not.toContain('<!--');
+    // The historical November reference still holds its summary + read time.
     const ref = takePreview(parse(referenceHtml));
     expect(ref.text.startsWith(`${draft.summary} ${REFERENCE_READ_TIME}`)).toBe(true);
   });
